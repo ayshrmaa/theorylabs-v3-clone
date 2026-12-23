@@ -1,0 +1,349 @@
+/* ---------- Launch videos: films scatter across the page, then one grows into the player ---------- */
+:root { --head: 0px; }
+@media (max-width: 1179px) { :root { --head: 56px; } }
+.launch { --frame-width: min(1180px, 100% - 64px); position: relative; }
+.launch-stage { position: relative; padding: 140px 0 80px; isolation: isolate; }
+.launch-stage > .case-home { position: absolute; z-index: 190; left: calc(var(--frame) + 32px); top: 28px; }
+.launch-card, .launch-player { border-radius: 4px; overflow: hidden; }
+.launch-card { overflow: visible; }
+.launch-card > img, .vault-crop { border-radius: 4px; }
+.launch-skip {
+  position: absolute;
+  top: 12px;
+  left: 32px;
+  padding: 10px 16px;
+  z-index: 200;
+  background: var(--ink);
+  color: white;
+}
+.launch-skip:not(:focus), .launch-status {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  position: absolute;
+}
+#launch-film {
+  scroll-margin-top: var(--head);
+}
+#launch-h {
+  font: 400 clamp(38px, 5vw, 76px)/1.05 var(--serif);
+  letter-spacing: -.015em;
+  text-align: center;
+  color: var(--ink);
+}
+#launch-h > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+.launch-grid {
+  width: var(--frame-width);
+  margin: 56px auto 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  color: var(--grey);
+  font: 14px/1.5 var(--sans);
+}
+.launch.is-moving {
+  height: calc((5.6 + .75 * 5) * (100svh - var(--head)));
+}
+.is-moving .launch-stage {
+  position: sticky;
+  top: var(--head);
+  height: calc(100svh - var(--head));
+  padding: 0;
+  overflow: hidden;
+  overflow: clip;
+}
+.is-moving .launch-grid {
+  display: none;
+}
+.launch-player {
+  opacity: 0;
+}
+.is-moving #launch-h, .launch-card, .launch-player {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate3d(-50%, -50%, 0);
+}
+.is-moving #launch-h {
+  width: max-content;
+  pointer-events: none;
+}
+.launch-card {
+  pointer-events: none;
+}
+.launch-card img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.is-scattered .launch-card {
+  pointer-events: auto;
+}
+.is-scattered .launch-card:is(:hover, :focus-visible) {
+  z-index: 150 !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .14);
+}
+.launch-card > span {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  pointer-events: none;
+  transform-origin: left top;
+  padding: 5px 0;
+  background: var(--bg);
+  font: 12px/1.35 var(--sans);
+  color: var(--grey);
+  width: max-content;
+  max-width: min(230px, 48vw);
+  opacity: 0;
+}
+.launch-card.right > span {
+  left: auto;
+  right: 0;
+  transform-origin: right top;
+}
+.is-scattered .launch-card:is(:hover, :focus-visible) > span {
+  opacity: 1;
+}
+.launch-player {
+  width: var(--frame-width);
+  aspect-ratio: 16/9;
+  max-height: calc(.78 * (100svh - var(--head)));
+  z-index: 160;
+  color: white;
+  user-select: none;
+  touch-action: pan-y;
+}
+.launch-player:not(.has-poster) .launch-strip {
+  background: none;
+}
+.launch-player:not(.has-poster) .launch-slide:first-child img {
+  opacity: 0;
+}
+.launch-player:not(.is-ready) video {
+  transition: none;
+}
+.launch-strip {
+  display: flex;
+  height: 100%;
+  width: max-content;
+  background: #0e0e0f;
+  gap: 1px;
+}
+.launch-slide {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.launch-slide.is-active {
+  cursor: grab;
+}
+.launch-slide img, .launch-slide video, .launch-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  object-position: center;
+}
+.launch-slide video {
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+.is-ready .launch-slide.is-active video.ready {
+  opacity: 1;
+}
+.launch-shade {
+  background: linear-gradient(rgb(0 0 0 / .38), transparent 18%, transparent 45%, rgb(0 0 0 / .62));
+}
+.launch-slide:not(.is-active) .launch-caption {
+  opacity: 0 !important;
+}
+.launch-caption {
+  text-shadow: 0 1px 5px rgb(0 0 0 / .45);
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+}
+.launch-type {
+  font: 400 clamp(26px, 2.4vw, 36px)/1.1 var(--serif);
+  letter-spacing: -.01em;
+}
+.launch-logo {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  height: 18px;
+  margin: 10px 0 16px;
+}
+.launch-logo i {
+  height: 100%;
+  background: white;
+  mask: var(--asset) center / contain no-repeat;
+}
+.launch-logo .minted {
+  --asset: url(/assets/logos/client-minted.svg);
+  aspect-ratio: 4.43;
+}
+.launch-logo .callvera {
+  --asset: url(/assets/logos/client-callvera.webp);
+  /* The opaque app icon masks to a solid square. Keep the wordmark. */
+  mask-position: right;
+  mask-size: auto 100%;
+  height: 125%;
+  aspect-ratio: 3.24;
+}
+.launch-logo .paydai {
+  --asset: url(/assets/logos/client-paydai.svg);
+  height: 115%;
+  aspect-ratio: 2.83;
+}
+.launch-logo .commas {
+  --asset: url(/assets/logos/client-commas.svg);
+  aspect-ratio: 4.84;
+}
+.launch-player a, .launch-player button {
+  color: white;
+  cursor: pointer;
+}
+.launch-player :focus-visible {
+  outline-color: white;
+}
+.launch-player .launch-watch, .launch-player .launch-all {
+  display: inline-block;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: white;
+  color: #18181b;
+  font: 13px/32px var(--sans);
+  text-shadow: none;
+  transition: opacity .2s ease;
+}
+.launch-player :is(.launch-watch, .launch-all):hover {
+  opacity: .85;
+}
+.launch-controls {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  gap: 8px;
+}
+.launch-controls button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #ffffff55;
+  background: rgb(0 0 0 / .24);
+}
+.launch-controls button:hover {
+  background: rgb(0 0 0 / .45);
+}
+.launch-player .launch-arrow {
+  position: absolute;
+  left: 0;
+  top: 25%;
+  height: 50%;
+  width: 10%;
+  opacity: .5;
+  transition: opacity 160ms;
+}
+.launch-player .next {
+  left: auto;
+  right: 0;
+  rotate: 180deg;
+}
+.launch-player .launch-arrow:is(:hover, :focus-visible) {
+  opacity: 1;
+  background: linear-gradient(to right, rgb(0 0 0 / .22), transparent);
+}
+.launch-player .launch-arrow:disabled {
+  opacity: .28;
+  cursor: default;
+  background: none;
+}
+@media (width < 810px) {
+  .launch-grid {
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 13px;
+  }
+  #launch-h > span {
+    display: block;
+  }
+  .launch-player {
+    max-height: none;
+  }
+  .launch-arrow {
+    display: none;
+  }
+  .launch-shade {
+    background: linear-gradient(rgb(0 0 0 / .38), transparent 24%, transparent 35%, rgb(0 0 0 / .65));
+  }
+  .launch-caption {
+    left: 12px;
+    bottom: 12px;
+  }
+  .launch-type {
+    font-size: 18px;
+  }
+  .launch-logo {
+    height: 14px;
+    margin: 6px 0 10px;
+  }
+  .launch-player .launch-watch {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12px;
+    line-height: 30px;
+  }
+  .launch-controls {
+    top: 10px;
+    right: 10px;
+    bottom: auto;
+    gap: 6px;
+  }
+}
+.vault-crop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.vault-crop img {
+  height: auto;
+}
+
+.launch-controls[hidden] { display: none; }
+/* The last card is ours, so it is light like the rest of the site */
+.launch-strip { background: var(--panel); }
+.launch-slide:last-child { background: var(--panel); }
+.launch-player .launch-all { height: 40px; padding: 0 20px; background: var(--btn); color: var(--btn-ink); font: 14px/40px var(--sans); }
+.launch-player:has(.launch-slide:last-child.is-active) .launch-arrow { color: var(--ink); }
+
+@media (max-width: 700px) { .launch { --frame-width: calc(100% - 40px); } }
+
+/* ---------- What it is, under the films ---------- */
+.brief { max-width: 1440px; margin: 0 auto; padding: 140px 32px 0; display: grid; grid-template-columns: minmax(0, 1fr) 60.35%; align-items: start; }
+.brief .case-title { margin: 0; }
+.brief .say-it p { max-width: 640px; font: 400 26px/1.35 var(--serif); letter-spacing: -.005em; text-wrap: pretty; }
+.brief .say-it p + p { margin-top: 16px; color: var(--grey); font: 400 15px/23px var(--sans); letter-spacing: 0; max-width: 520px; }
+.brief .meta { max-width: 520px; margin: 32px 0 0; }
+.brief .case-quote { max-width: 520px; margin-top: 48px; }
+.brief .case-quote blockquote { font-size: 15px; }
+.brief .case-quote figcaption { font-size: 12px; line-height: 17px; }
+@media (max-width: 1179px) { .brief { padding-top: 110px; } }
+@media (max-width: 700px) { .brief { display: block; padding: 88px 20px 0; } .brief .say-it { margin-top: 20px; } .brief .say-it p { font-size: 22px; } }

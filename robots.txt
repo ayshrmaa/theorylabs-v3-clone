@@ -1,0 +1,5 @@
+# Everyone is welcome here, AI assistants included
+User-agent: *
+Allow: /
+
+Sitemap: https://theorylabs-v3.vercel.app/sitemap.xml
